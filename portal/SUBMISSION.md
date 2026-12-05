@@ -44,7 +44,7 @@ Build upload folders + zips (python3, no deps; output git-ignored in `dist/`):
 1. Poki: account at developers.poki.com; CrazyGames: account at developer portal. Fill developer name, contact e-mail, payout + tax info, Impressum/legal address if asked.
 2. No exclusivity on either.
 3. Upload `dist/dead-center-poki.zip` / `dist/dead-center-crazygames.zip`; run in the Inspector/preview first.
-4. Assets still needed (not generated, no image tooling without new deps): CG 3 covers (sizes above); Poki static thumbnail + animated mp4 thumbnail; 2-4 screenshots (landscape + portrait phone).
+4. Assets are ready in `portal/assets/` (see Assets). Still missing: Poki animated mp4 thumbnail (no ffmpeg on the dev machine); check Poki's current static thumbnail sizes in their form and crop `poki-thumbnail-1080x1080.png` if needed.
 5. Orientation setting: both. Input: mouse + touch. Languages: English (UI is English only; Poki likes more languages, German optional).
 6. Category/tags: Skill, Casual, Puzzle; tags: precision, one-tap, minimalist, drag, impossible, mobile.
 
@@ -55,8 +55,24 @@ Controls: Mouse or touch: press the square, drag, release. No keyboard needed.
 Kurz DE: Zieh das Quadrat in die exakte Mitte. Noch nie hat es jemand geschafft.
 Lang DE: Dead Center hat eine Regel: Zieh das Quadrat genau in die Bildschirmmitte und lass los. Dein Fehler wird auf vier Nachkommastellen in Pixeln angezeigt. Bei 0.0000 gewinnst du. Das hat noch niemand geschafft.
 
+## Assets (portal/assets/, regenerate: `node portal/assets/make-assets.js` from projects/dead-center, needs Node 22 + Edge/Chrome)
+- Covers (title only, no borders, same style): `crazygames-cover-1920x1080.png`, `crazygames-cover-800x1200.png`, `crazygames-cover-800x800.png`; `poki-thumbnail-1080x1080.png`; `icon-512x512.png`. Template: `cover.html`.
+- Gameplay screenshots (real captures of the portal build): `screenshot-{1-start,2-drag,3-result,4-result}-landscape-1280x720.png` and `...-portrait-1080x1920.png`.
+
+## Tested (headless Microsoft Edge, driven over the DevTools protocol; real mouse/touch input events)
+Pages: live `index.html`, `portal/poki/`, `portal/crazygames/`, and the built `dist/portal-*` folders (flattened paths). Viewports 390x844 (touch, 2x) and 1280x720 (mouse).
+SDK scripts were replaced by logging stubs (request interception), and also blocked entirely (offline).
+- No console errors or exceptions anywhere (only a favicon 404 on the plain http.server and the blocked-CDN error in the offline runs).
+- Drag works with touch and mouse (ready -> drag -> result), score and rating show, "Try again" starts a new round, no page scroll.
+- Share button: visible on live, hidden on both portals.
+- Poki log: setDebug, init, loadingFinished, then per round gameplayStart/gameplayStop (never twice in a row); ad break (`commercialBreak`) only on the 2nd "Try again", body gets `adbreak` (input blocked, dimmed) and clears after; 3rd round plays with no break.
+- CrazyGames log: init, loadingStop, gameplayStart/Stop per round, `requestAd('midgame')` on the 2nd "Try again", game resumes after adFinished.
+- Offline (SDK script blocked): game plays normally, no ad, no SDK calls, no exceptions (init falls back).
+- Unit tests: center.test.js 9/9, sdk-adapter.test.js 5/5.
+- Not covered: the real SDKs (stubs only; needs m's Inspector/preview), real phone/Safari.
+- Cosmetic, not fixed (live game too): on wide screens the random start square can sit over the intro title.
+
 ## Open quality risks
-- Not run in a real browser (none available on this machine): only unit tests, `node --check`, and HTTP 200 checks. Please click through once on both pages and one phone.
 - Very thin game: portals may reject for low depth/retention (one mechanic, no progression, English only). Possible adds: daily seed, streak, more languages.
 - Win is practically impossible by design; fine for portals but reviewers may ask.
 - Poki wants `gameplayStart` on first input and breaks only when returning to gameplay: ours matches. CG Full Launch ad approval is manual.
