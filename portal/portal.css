@@ -1,0 +1,3 @@
+/* Portal-only overrides. Portals forbid outgoing links / own share flows. */
+#share { display: none !important; }
+body.adbreak .stage { pointer-events: none; opacity: .35; }
