@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#08090d">
+  <title>Dead Center</title>
+  <meta name="description" content="Drag the square to the exact center. Nobody has ever won.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dead Center">
+  <meta property="og:description" content="Drag the square to the exact center. Nobody has ever won.">
+  <meta property="og:url" content="https://repo-m.github.io/dead-center/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Dead Center">
+  <meta name="twitter:description" content="Drag the square to the exact center. Nobody has ever won.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage" class="stage" data-state="ready">
+    <div id="cross" class="cross" aria-hidden="true"><i></i><i></i></div>
+    <div id="landed" class="landed" aria-hidden="true"></div>
+    <div id="square" class="square" role="img" aria-label="Draggable square"></div>
+
+    <section id="intro" class="panel intro">
+      <h1>Dead Center</h1>
+      <p>Drag the square to the exact center. Nobody has ever won.</p>
+    </section>
+
+    <section id="result" class="panel result" aria-live="polite">
+      <div class="num"><span id="num">0.0000</span><small> px off</small></div>
+      <p id="rating" class="rating"></p>
+      <div class="btns">
+        <button id="again" type="button">Try again</button>
+        <button id="share" type="button" class="secondary">Share</button>
+      </div>
+    </section>
+
+    <p id="best" class="best" hidden></p>
+    <p id="credit" class="credit"></p>
+  </div>
+  <script src="center.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
