@@ -78,3 +78,10 @@ SDK scripts were replaced by logging stubs (request interception), and also bloc
 - Poki wants `gameplayStart` on first input and breaks only when returning to gameplay: ours matches. CG Full Launch ad approval is manual.
 - Credit line "Made by m · built with Claude" is shown: check portals' branding rules; remove if they object.
 - SDK API facts verified from public docs where reachable (Poki guide, CG video-ads + technical + covers pages). Poki `setDebug` and CG gameplay signatures came from secondary sources.
+
+## SDK verification (2026-12-05)
+Checked `sdk-adapter.js` and the SDK script tags in the portal builds against the official docs. Result: no code changes needed.
+- Poki: script `https://game-cdn.poki.com/scripts/v2/poki-sdk.js` in head, `PokiSDK.init()` promise (game must start on success and failure; adapter degrades to no-op), `gameLoadingFinished()`, `gameplayStart/Stop()`, `commercialBreak(cb).then(...)`: all match. Docs: https://developers.poki.com/guide/sdk-html5 (sdk.poki.com/html5 redirects/served HTTP 522 during the check; also saw https://developers.poki.com/guide/working-with-poki).
+- CrazyGames v3: script `https://sdk.crazygames.com/crazygames-sdk-v3.js`, `await window.CrazyGames.SDK.init()`, `game.gameplayStart/gameplayStop/loadingStart/loadingStop/happytime`, `ad.requestAd('midgame'|'rewarded', {adStarted, adFinished, adError(error)})`: all match. Docs: https://docs.crazygames.com/sdk/intro/ , https://docs.crazygames.com/sdk/game/ , https://docs.crazygames.com/sdk/video-ads/ .
+- Not verifiable: `PokiSDK.setDebug` (not on the fetched page; adapter guards it with an existence check, only used when debug is on). Not used by the adapter, so not checked: Poki `rewardedBreak` (docs: callback + `.then(success)`), `happyTime`, CG `hasAdblock` (docs text and example differ in casing).
+- Tests: `node --test` for the kit and `node sdk-adapter.test.js` for the portal pass.
