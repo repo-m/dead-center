@@ -46,6 +46,20 @@ test('randomStart stays inside the viewport and away from center', () => {
   }
 });
 
+test('randomStart avoids given rects, falls back when none fit', () => {
+  let seed = 7;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rects = [{ left: 400, top: 50, right: 880, bottom: 200 }];
+  for (let i = 0; i < 300; i++) {
+    const p = C.randomStart(1280, 720, 64, rng, 180, rects, 16);
+    assert.ok(!C.hitsAny(p.x, p.y, 64, rects, 16));
+    assert.ok(p.x >= 32 && p.x <= 1248 && p.y >= 32 && p.y <= 688);
+  }
+  const all = [{ left: 0, top: 0, right: 1280, bottom: 720 }];
+  const f = C.randomStart(1280, 720, 64, rng, 0, all, 16);
+  assert.ok(f.x >= 32 && f.y >= 32);
+});
+
 test('clampCenter keeps the square on screen', () => {
   assert.deepEqual(C.clampCenter(-5, 9999, 400, 800, 64), { x: 32, y: 768 });
   assert.deepEqual(C.clampCenter(200, 400, 400, 800, 64), { x: 200, y: 400 });

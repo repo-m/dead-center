@@ -70,7 +70,7 @@ SDK scripts were replaced by logging stubs (request interception), and also bloc
 - Offline (SDK script blocked): game plays normally, no ad, no SDK calls, no exceptions (init falls back).
 - Unit tests: center.test.js 9/9, sdk-adapter.test.js 5/5.
 - Not covered: the real SDKs (stubs only; needs m's Inspector/preview), real phone/Safari.
-- Cosmetic, not fixed (live game too): on wide screens the random start square can sit over the intro title.
+- Fixed (2026-12-05): the random start square now avoids the intro title/text rects (`Center.randomStart` with measured rects, 16 px pad). Edge headless, 30 loads each at 390x844, 1280x720, 1920x1080 on live + poki + crazygames builds: 0 overlaps.
 
 ## Open quality risks
 - Very thin game: portals may reject for low depth/retention (one mechanic, no progression, English only). Possible adds: daily seed, streak, more languages.

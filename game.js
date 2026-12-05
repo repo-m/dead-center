@@ -48,10 +48,21 @@
     if (b !== null) bestEl.textContent = 'Best: ' + Center.format(b) + ' px';
   }
 
+  // Title + intro text boxes, so the start square never covers them.
+  function introRects() {
+    var out = [];
+    var els = document.querySelectorAll('#intro h1, #intro p');
+    for (var i = 0; i < els.length; i++) {
+      var q = els[i].getBoundingClientRect();
+      if (q.width > 0 && q.height > 0) out.push({ left: q.left, top: q.top, right: q.right, bottom: q.bottom });
+    }
+    return out;
+  }
+
   function start() {
     cancelAnimationFrame(raf);
     stage.removeAttribute('data-win');
-    var p = Center.randomStart(vw(), vh(), SIZE, Math.random, Math.min(vw(), vh()) * 0.25);
+    var p = Center.randomStart(vw(), vh(), SIZE, Math.random, Math.min(vw(), vh()) * 0.25, introRects(), 16);
     place(p.x, p.y);
     setState('ready');
     showBest();

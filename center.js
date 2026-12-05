@@ -40,22 +40,39 @@
     return TIERS[TIERS.length - 1].line;
   }
 
-  // Random top-left-free center position for a square of `size`, kept at least
-  // `minDist` away from the target center and fully inside the viewport.
-  function randomStart(width, height, size, rng, minDist) {
+  // True if a square of `size` centered at (x, y) overlaps any rect
+  // ({left, top, right, bottom}) once the square is grown by `pad` px.
+  function hitsAny(x, y, size, rects, pad) {
+    var h = size / 2 + (pad || 0);
+    for (var i = 0; i < rects.length; i++) {
+      var q = rects[i];
+      if (x + h > q.left && x - h < q.right && y + h > q.top && y - h < q.bottom) return true;
+    }
+    return false;
+  }
+
+  // Random center position for a square of `size`, fully inside the viewport,
+  // at least `minDist` from the target center and (if given) clear of the
+  // `avoid` rects (plus `pad` px). Falls back to the first spot that only
+  // satisfies minDist if no clear spot is found.
+  function randomStart(width, height, size, rng, minDist, avoid, pad) {
     var r = rng || Math.random;
     var half = size / 2;
     var min = minDist || 0;
+    var rects = avoid || [];
     var cx = width / 2;
     var cy = height / 2;
     var x = cx;
     var y = cy;
-    for (var i = 0; i < 50; i++) {
+    var fb = null;
+    for (var i = 0; i < 200; i++) {
       x = half + r() * (width - size);
       y = half + r() * (height - size);
-      if (distance(x, y, cx, cy) >= min) break;
+      if (distance(x, y, cx, cy) < min) continue;
+      if (!hitsAny(x, y, size, rects, pad)) return { x: x, y: y };
+      if (!fb) fb = { x: x, y: y };
     }
-    return { x: x, y: y };
+    return fb || { x: x, y: y };
   }
 
   // Keep a center point so the square stays fully inside the viewport.
@@ -84,6 +101,7 @@
     isWin: isWin,
     rating: rating,
     randomStart: randomStart,
+    hitsAny: hitsAny,
     clampCenter: clampCenter,
     isBetter: isBetter,
     shareText: shareText
